@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Oxide Base Builder</title>
+
+<style>
+body {
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  margin-top: 10px;
+}
+
+#toolbar {
+  margin: 15px;
+}
+
+button {
+  padding: 8px 12px;
+  margin: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(20, 28px);
+  grid-template-rows: repeat(20, 28px);
+  margin: auto;
+  width: fit-content;
+  border: 2px solid #444;
+}
+
+.cell {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #333;
+  background: #222;
+}
+
+.wall {
+  background: #888;
+}
+
+.door {
+  background: #8b5a2b;
+}
+
+.tc {
+  background: gold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧱 Oxide Base Builder</h1>
+
+<div id="toolbar">
+  <button onclick="setTool('wall')">Wall</button>
+  <button onclick="setTool('door')">Door</button>
+  <button onclick="setTool('tc')">TC</button>
+  <button onclick="setTool('empty')">Erase</button>
+  <button onclick="saveMap()">Save</button>
+  <button onclick="loadMap()">Load</button>
+  <button onclick="clearMap()">Clear</button>
+</div>
+
+<div id="grid"></div>
+
+<script>
+
+const grid = document.getElementById("grid");
+
+let currentTool = "wall";
+let mapData = [];
+
+const SIZE = 20;
+
+// Build grid
+for (let i = 0; i < SIZE * SIZE; i++) {
+
+  const cell = document.createElement("div");
+  cell.className = "cell";
+  cell.dataset.index = i;
+
+  cell.addEventListener("click", () => {
+    place(cell);
+  });
+
+  grid.appendChild(cell);
+  mapData.push("empty");
+}
+
+
+// Change tool
+function setTool(tool) {
+  currentTool = tool;
+}
+
+
+// Place blocks
+function place(cell) {
+
+  cell.className = "cell";
+
+  if (currentTool === "wall") {
+    cell.classList.add("wall");
+    mapData[cell.dataset.index] = "wall";
+  }
+
+  if (currentTool === "door") {
+    cell.classList.add("door");
+    mapData[cell.dataset.index] = "door";
+  }
+
+  if (currentTool === "tc") {
+    cell.classList.add("tc");
+    mapData[cell.dataset.index] = "tc";
+  }
+
+  if (currentTool === "empty") {
+    mapData[cell.dataset.index] = "empty";
+  }
+}
+
+
+// Save
+function saveMap() {
+  localStorage.setItem("oxideBase", JSON.stringify(mapData));
+  alert("Base Saved!");
+}
+
+
+// Load
+function loadMap() {
+
+  const data = localStorage.getItem("oxideBase");
+
+  if (!data) {
+    alert("No saved base.");
+    return;
+  }
+
+  mapData = JSON.parse(data);
+
+  document.querySelectorAll(".cell").forEach((cell, i) => {
+
+    cell.className = "cell";
+
+    if (mapData[i] === "wall") cell.classList.add("wall");
+    if (mapData[i] === "door") cell.classList.add("door");
+    if (mapData[i] === "tc") cell.classList.add("tc");
+
+  });
+
+  alert("Base Loaded!");
+}
+
+
+// Clear
+function clearMap() {
+
+  if (!confirm("Clear everything?")) return;
+
+  mapData = mapData.map(() => "empty");
+
+  document.querySelectorAll(".cell").forEach(cell => {
+    cell.className = "cell";
+  });
+}
+
+</script>
+
+</body>
+</html>
